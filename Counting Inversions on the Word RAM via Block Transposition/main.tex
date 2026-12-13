@@ -1,0 +1,632 @@
+% !TeX program = pdflatex
+% Compile twice with pdfLaTeX. The figure and bibliography are included below.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[top=27mm,bottom=27mm,left=26mm,right=26mm,headheight=15pt,headsep=8mm,footskip=14mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,enumitem,xcolor,tikz,caption,fancyhdr}
+\usepackage[bookmarksnumbered=true,pdfencoding=auto]{hyperref}
+\hypersetup{
+  hidelinks,allcolors=black,allbordercolors={0 0 0},pdfhighlight=/N,
+  pdftitle={Counting Inversions on the Word RAM via Block Transposition},
+  pdfauthor={Mingxuan Yin},
+  pdfsubject={Exact deterministic inversion counting and planar dominance counting},
+  pdfkeywords={word RAM, inversion counting, stable partition, matrix transposition}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Counting Inversions on the Word RAM}
+\fancyhead[R]{\small Mingxuan Yin}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.22em,topsep=0.4em,parsep=0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Inv}{Inv}
+
+\newcommand{\TT}{\mathcal T}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\topic}[1]{\par\addvspace{.55em}\noindent\textbf{#1}\quad}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{.13em}
+\raggedbottom
+\widowpenalty=6000
+\clubpenalty=6000
+
+\title{\bfseries Counting Inversions on the Word RAM\\[.15em]via Block Transposition}
+\author{Mingxuan Yin\\[.25em]
+  \normalsize Southern University of Science and Technology (SUSTech)\\[.05em]
+  \normalsize\href{mailto:yinmx2024@mail.sustech.edu.cn}{\texttt{yinmx2024@mail.sustech.edu.cn}}}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}
+We give a deterministic algorithm for counting inversions in a sequence
+of $n$ word-sized integers on a word RAM with $\Theta(\log n)$-bit words.
+Its worst-case running time, including preprocessing, is at most
+$n\sqrt{\log n}\,(\log\log n)^{-1/4+o(1)}$, and it uses $O(n)$ words
+of space. The algorithm processes several bits of each key in a single
+stable partition. The current digits of a batch fit in one word, even
+though the records occupy many words. A table indexed by the digits
+specifies three rounds of permutations within words. Two fixed block
+transpositions between these rounds suffice to realize the partition.
+We implement the transpositions by simulating a fixed multitape Turing
+machine. The time bound follows from the transposition reduction of
+Harvey and van der Hoeven and the uniform multiplication bound stated
+in a preprint by OpenAI. The same bounds hold for counting bichromatic
+dominance pairs in the plane.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+For an integer sequence $A=(a_0,\ldots,a_{n-1})$, define
+\[
+  \Inv(A)=\card{\{(i,j):0\le i<j<n,\ a_i>a_j\}}.
+\]
+Chan and P\u{a}tra\c{s}cu~\cite[Section~2.1]{CP} compute this quantity
+in $O(n\sqrt{\log n})$ time. Their algorithm divides the bits of a rank
+into groups. It spends linear time per group to assemble short records,
+then processes one bit at a time by stable binary partition on packed
+words. Each partition moves the entire short record. We ask how many
+bits of the key can be processed in a single pass over the packed words.
+
+\begin{theorem}\label{thm:main}
+There is a single deterministic word-RAM algorithm that computes
+$\Inv(A)$ exactly for every sequence of $n$ one-word integers, including
+sequences with repeated keys. For word length $w=\Theta(\log n)$, it
+uses $O(n)$ words of space. For every fixed $\eta>0$, its worst-case
+running time, including the construction of all tables, satisfies
+\begin{equation}\label{eq:strong}
+  T(n)=O_\eta\!\left(
+    \frac{n\sqrt{\log n}}{(\log\log n)^{1/4-\eta}}
+  \right).
+\end{equation}
+In particular, $T(n)=o(n\sqrt{\log n})$.
+\end{theorem}
+
+The parameter $\eta$ enters only the analysis. The program, the digit
+width for a given $n$, and all tables are independent of $\eta$.
+The saving is a power of $\log\log n$. Equation~\eqref{eq:strong}
+does not imply $O(n(\log n)^{1/2-\varepsilon})$ time for any fixed
+$\varepsilon>0$.
+
+\newpage
+\topic{The role of transposition.}
+Suppose one logical word contains $B$ records. A table can separate
+the records with digit zero from those with digit one in constant time.
+With $s$ possible digits, writing up to $s$ separate fragments per word
+can cost more than the binary partitions it replaces. We group
+$s$ words into one batch and partition their contents together.
+Each digit value then occupies a single interval in the batch. All $s$
+intervals together can be appended to the output streams in $O(s)$ time.
+
+The difficulty is to produce these intervals. We take $B=s^2$ and view
+the batch as an $s\times s$ matrix of blocks, each consisting of $s$
+records. The digit string is short enough to tabulate the entire routing
+decision. A matching argument turns this decision into three local
+permutations separated by two transpositions of the same shape.
+If one transposition takes $O(sF)$ time, the cost per digit per logical
+word is $O(F)$. Processing $h=\log s$ bits at a time gives a saving
+whenever $F=o(h)$.
+
+\topic{From multiplication to partitioning.}
+For our parameters a batch occupies $\Theta(s\log n)$ bits. We tabulate
+the effect of $\Theta(\log n)$ consecutive transitions of a fixed
+multitape Turing machine. Each entry can then be applied in constant
+time on the word RAM. To obtain a single transposition machine for all
+input lengths, we combine the multiplication bound of
+OpenAI~\cite[Theorem~1.1]{OAI} with the reduction of Harvey and van der
+Hoeven~\cite[Corollary~6.2]{HV}. This gives
+$F=O_\eta(h^{1/2+\eta})$ for every fixed $\eta>0$.
+Section~\ref{sec:transfer} relates the counting time to $F$.
+Section~\ref{sec:tapes} proves the simulation bound and shows why a
+single choice of $h$ suffices for all $\eta$.
+
+\section{Rank decomposition and packing}\label{sec:packing}
+All logarithms are to base two. Write $[m]=\{0,\ldots,m-1\}$. We use constant-time
+random access, comparisons, Boolean operations, shifts, addition, subtraction,
+and multiplication on words. The word length suffices to address the
+linear workspace. The answer and all counts use $O(\log n)$ bits.
+A constant number of half-word products and additions therefore suffice
+for each multiply-add on counts. We construct every table from the input
+length using a uniform program.
+
+\subsection{Stable ranks}
+For $n\ge 2$, let
+\[
+ K=\lfloor\log n\rfloor+1,\qquad H=\lfloor\log K\rfloor,\qquad N=2^K.
+\]
+Use stable radix sorting to rank the keys in $[n]$, breaking ties by
+input position. Digits of $\lfloor\log n\rfloor$ bits require at most
+$n$ buckets and $O(1)$ passes, so this costs $O(n)$ time and space.
+For $i<j$, the rank of $a_i$ exceeds the rank
+of $a_j$ exactly when $a_i>a_j$. Restore the ranks to input order and
+append $n,n+1,\ldots,N-1$ in increasing order. The result
+is a permutation $\pi$ of $[N]$ with $n<N\le 2n$ and
+$\Inv(\pi)=\Inv(A)$. We use mergesort for bounded input lengths and
+assume henceforth that $K$ is sufficiently large.
+
+For a sequence $X$ of records and a key function $f$, let $\Inv_f(X)$
+denote the inversion count of the sequence of keys. If
+$f(x)=bq(x)+r(x)$ with $0\le r(x)<b$ and $X_i$ is the subsequence
+with $q(x)=i$ in its original order, then
+\begin{equation}\label{eq:split}
+   \Inv_f(X)=\Inv_q(X)+\sum_i\Inv_r(X_i).
+\end{equation}
+Different quotients decide a comparison immediately. For equal quotients,
+stability preserves the order of the pair and the remainders decide
+the comparison.
+
+\subsection{Choosing the digit and record widths}
+We fix the digit width directly from the input length. Let
+\begin{equation}\label{eq:balance}
+   J=\lfloor\log H\rfloor,\qquad
+   h=\left\lfloor\frac{2H-J}{8}\right\rfloor .
+\end{equation}
+This choice is computable by integer operations. For all sufficiently
+large $K$, it satisfies $\lceil H/8\rceil\le h\le\lfloor H/4\rfloor$.
+Set
+\begin{equation}\label{eq:shape}
+ s=2^h,\qquad B=s^2,\qquad M=s^3,\qquad
+ t=\left\lfloor\frac{K}{64Bh}\right\rfloor,\qquad L=th .
+\end{equation}
+We call a group of $L$ consecutive bits a \emph{strip}. Each record holds
+one strip, divided into $t$ digits of $h$ bits each. A \emph{logical word}
+contains $B$ consecutive records and occupies part of one machine word.
+A \emph{batch} contains $s$ logical words, hence $M$ records. Its bit
+length is $V=ML$.
+
+Since $2^H=\Theta(K)$ and $2^J=\Theta(H)$, the choice of $h$ gives
+\begin{equation}\label{eq:width}
+  h=\Theta(H),\qquad B=2^{2h}
+  =\Theta\!\left(2^{H/2-J/4}\right)
+  =\Theta\!\left(\frac{\sqrt K}{H^{1/4}}\right).
+\end{equation}
+In particular, $B\le\sqrt K$ and $K/(64Bh)\to\infty$.
+The floor in~\eqref{eq:shape} therefore gives
+\begin{equation}\label{eq:fit}
+ \frac{K}{128}\le BL\le\frac{K}{64},\qquad
+ Mh\le K^{3/4}H=o(K),\qquad V=\Theta(sK).
+\end{equation}
+The bound on $BL$ leaves room to index a table with an entire logical
+word and a short instruction. The bound on $Mh$ lets us index another
+table with one digit from every record in a batch.
+
+\subsection{Ensuring full batches}\label{sec:full}
+Write each rank as $x=Mq+r$ with $r\in[M]$. Since $M=2^{3h}$ divides
+$N$, every quotient in $[N/M]$ occurs exactly $M$ times. Keep $\pi$
+and make a second copy grouped stably by quotient using counting sort.
+In each group concatenate the remainders in order. They occupy
+$3Mh=o(K)$ bits. We tabulate their inversion count by enumerating
+all strings of this length and testing all pairs in each string.
+Construction costs $2^{3Mh}\poly(K)=o(n)$ time and space, and scanning
+the groups costs $O(N)$ time. By~\eqref{eq:split}, only the inversion
+count of the quotient sequence in input order remains.
+
+Pad the $K-3h$ bits of a quotient on the left with zeros to a length
+of $pL$ bits, where $p=\lceil(K-3h)/L\rceil$. Read strips and digits
+from most to least significant. At each digit, a \emph{parent} is the
+subsequence with a specified prefix of earlier digits. Every parent
+consists of whole quotient classes, so its length is divisible by $M$.
+Consequently every digit level contains exactly $N/M$ full batches.
+This holds even at the deepest level, where a partial batch per parent
+could otherwise dominate the running time.
+
+\section{Stable partition of a batch}\label{sec:partition}
+Index the positions of a batch by triples $(i,j,k)\in[s]^3$ in
+lexicographic order. The first coordinate selects a logical word.
+A permutation is \emph{local} if it preserves this coordinate.
+Define
+\[
+     P(i,j,k)=(j,i,k).
+\]
+Thus $P$ transposes an $s\times s$ matrix in row-major order, preserving
+the order of the bits within each entry of $sL$ bits.
+
+\begin{lemma}[Routing by two transpositions]\label{lem:route}
+For every permutation $\rho$ of $[s]^3$ there are local permutations
+$U_1,U_2,U_3$ such that
+\begin{equation}\label{eq:route}
+  \rho=U_3\circ P\circ U_2\circ P\circ U_1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Form a bipartite multigraph with a vertex for each source word on the
+left and each destination word on the right. Each record contributes
+one edge from its source to its destination, making the graph $B$-regular.
+For every set $S$ of left vertices the $B\card{S}$ incident edges end
+in its neighborhood $N(S)$, whose total degree is $B\card{N(S)}$.
+Thus $\card{N(S)}\ge\card{S}$. Hall's theorem~\cite{Hall} gives a
+perfect matching. Removing one perfect matching reduces every degree
+by one, so iteration decomposes the edges into $s^2$ perfect matchings.
+Index these matchings by $(u,v)\in[s]^2$.
+
+Consider the edge in matching $(u,v)$ from $i$ to $j$ with source slot
+$(a,b)$ and destination slot $(c,d)$. Route its record along
+\[
+ (i,a,b)\xrightarrow{U_1}(i,u,v)\xrightarrow{P}(u,i,v)
+ \xrightarrow{U_2}(u,j,v)\xrightarrow{P}(j,u,v)\xrightarrow{U_3}(j,c,d).
+\]
+Each matching occurs once at every source and every destination, so
+the first and last steps are local permutations. For fixed $(u,v)$,
+the map $i\mapsto j$ is a bijection. The middle step is therefore
+a permutation within word $u$.
+\end{proof}
+
+For a stable partition by digits $d_0,\ldots,d_{M-1}$, give record $i$
+the rank of $(d_i,i)$ in lexicographic order as its destination.
+This permutation depends only on the digit string. The records need
+no extra fields for input positions.
+
+% Each call draws the two words of one stage in Figure 1.
+\newcommand{\wordstage}[2]{%
+  \begin{scope}[shift={(#1,0)}]
+  \foreach \letter/\flag [count=\pos from 0] in {#2} {
+    \pgfmathtruncatemacro{\xx}{mod(\pos,4)}
+    \pgfmathtruncatemacro{\yy}{-floor(\pos/4)}
+    \ifnum\flag=0\relax
+      \fill[white] (\xx,1.18*\yy) rectangle ++(1,1);
+      \node[text=black] at (\xx+.5,1.18*\yy+.5) {$\letter$};
+    \else
+      \fill[black!22] (\xx,1.18*\yy) rectangle ++(1,1);
+      \node[text=black] at (\xx+.5,1.18*\yy+.5) {$\letter$};
+    \fi
+  }
+  \foreach \yy in {0,-1.18} {
+    \draw[black,line width=.38pt] (0,\yy) rectangle ++(4,1);
+    \draw[black,line width=.38pt] (2,\yy) -- ++(0,1);
+  }
+  \end{scope}}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.442cm,y=.53cm,font=\small]
+  \wordstage{0}{a/1,b/0,c/1,d/1,e/0,f/0,g/1,h/0}
+  \wordstage{6.25}{b/0,a/1,c/1,d/1,g/1,e/0,f/0,h/0}
+  \wordstage{12.5}{b/0,a/1,g/1,e/0,c/1,d/1,f/0,h/0}
+  \wordstage{18.75}{b/0,e/0,g/1,a/1,f/0,h/0,c/1,d/1}
+  \wordstage{25}{b/0,e/0,f/0,h/0,g/1,a/1,c/1,d/1}
+  \wordstage{31.25}{b/0,e/0,f/0,h/0,a/1,c/1,d/1,g/1}
+  \foreach \xx/\op in {0/U_1,6.25/P,12.5/U_2,18.75/P,25/U_3}
+    \draw[->,black,semithick] (\xx+4.26,-.17) -- node[above=1pt,text=black]
+      {$\op$} (\xx+5.99,-.17);
+\end{tikzpicture}
+\caption{A stable partition for $s=2$. Each row is a logical word
+and the central line separates its two blocks. The digits in input order
+are $1011\,0010$. Reading the final two rows gives $b,e,f,h$ for digit
+zero followed by $a,c,d,g$ for digit one.}\label{fig:route}
+\end{figure}
+
+\subsection{Constructing the tables}\label{sec:tables}
+\topic{Routing table.}
+For each of the $2^{Mh}$ digit strings, store its inversion count, its
+histogram, and three local permutations realizing~\eqref{eq:route} for
+the stable partition. The map within one word takes $B\log B=2Bh$ bits
+by listing destination slots. All three rounds use $6Mh$ bits.
+The histogram and count take $O(sh)$ additional bits. By~\eqref{eq:fit}
+the whole entry occupies $O(1)$ words.
+
+Even exhaustive search suffices to construct this table. For each
+string, enumerate at most $(B!)^{3s}\le 2^{6Mh}$ triples of local
+permutations and test their action on the $M$ positions.
+Lemma~\ref{lem:route} guarantees success. Testing a triple and computing
+the count and histogram take $\poly(K)$ time. Thus the total time is
+at most $2^{7Mh}\poly(K)=2^{o(K)}$.
+
+\topic{Operations on a logical word.}
+One table extracts the $B$ digits at a specified offset in a word.
+Another applies a specified permutation to its $B$ records. Either
+index needs at most
+\[
+  BL+2Bh+O(\log K)\le K/64+o(K)
+\]
+bits. The tables can again be constructed by enumeration, with
+polynomial time in $K$ per entry. We concatenate the $s$ extracted
+digit strings by shifts and Boolean operations in $O(s)$ time.
+After looking up the routing plan, we extract each word's instruction
+in constant time. All three rounds of local permutations together
+take $O(s)$ time. Only the two applications of $P$ remain to be charged.
+
+\subsection{Counting within and across batches}\label{sec:count}
+Split a parent into consecutive batches $X_1,\ldots,X_m$. Let $D_j$
+be the digit string of $X_j$, let $c_j(a)$ count occurrences of $a$
+in $D_j$, and put $F_j(a)=\sum_{\ell<j}c_\ell(a)$. The number of
+inversions at the current digit in this parent is
+\begin{equation}\label{eq:cross}
+   \sum_{j=1}^m\left(
+     \Inv(D_j)+\sum_{a=0}^{s-1}c_j(a)\sum_{b=a+1}^{s-1}F_j(b)
+   \right).
+\end{equation}
+The first term counts pairs within $X_j$. The second counts pairs
+ending in $X_j$ and starting in an earlier batch. Scan $a$ downwards
+and maintain the sum of earlier frequencies strictly above $a$.
+Multiply by $c_j(a)$ before adding $F_j(a)$ to the sum. Updating the
+histogram for the next batch brings the total to $O(s)$ time per batch.
+
+For example, the batch in Figure~\ref{fig:route} contributes
+$4+3+3+1=11$ internal inversions. If the next batch is $1100\,0100$,
+it contributes $5+5+2=12$ more. The four ones of the first batch precede
+the five zeros of the second, giving $4\cdot5=20$ cross-batch
+inversions. The total at this digit is $43$.
+
+\subsection{Writing the child sequences}\label{sec:output}
+After the permutation, the records of digit $a$ form an interval whose
+endpoints are determined by the histogram. Append each interval to
+its own stream in batch order. A run of $r$ records spans at most
+$2+\lfloor r/B\rfloor$ source words. Using shifts, masks, and a
+partially filled last word, we append the run in $O(1+r/B)$ time.
+Thus all appends from one batch take
+\[
+  O\!\left(\sum_{a=0}^{s-1}(1+c_j(a)/B)\right)
+  =O(s+M/B)=O(s)
+\]
+time. To reserve contiguous output ranges we can first make one pass
+over the parent's batches, using the digit tables to sum their histograms.
+This costs $O(s)$ per batch. Initializing and closing all streams costs
+$O(s)$ per nonempty parent, which we charge to its first batch.
+The order within each batch is stable, and the order between batches
+is preserved. Each child is therefore a stable subsequence of its parent.
+
+\section{The algorithm and its cost}\label{sec:transfer}
+At a strip boundary, the packed records contain no bits from the next
+strip. We recover these bits by scanning the original permutation again.
+This costs linear time per strip and avoids carrying a full rank or an
+input position through the packed partitions.
+
+\begin{center}
+\begin{minipage}{.99\linewidth}
+\hrule\smallskip
+\textbf{Algorithm 1}\quad Exact inversion counting
+\smallskip\hrule
+\begin{enumerate}
+\item Construct $\pi$, choose $h$ by~\eqref{eq:balance}, set the remaining
+parameters by~\eqref{eq:shape}, and build the tables.
+\item Initialize $I$ to the sum of the remainder inversion counts within
+quotient classes, as in Section~\ref{sec:full}.
+\item For each strip of the quotient, from most to least significant,
+perform the following steps.
+\begin{enumerate}[label=(\alph*)]
+\item Scan $\pi$ in input order. Group records stably by the quotient
+prefix preceding the strip. Store only the current $L$ bits of each
+record in the packed sequences.
+\item For each of the $t$ digits in the strip, from most to least
+significant, add~\eqref{eq:cross} to $I$ for each nonempty parent.
+Apply~\eqref{eq:route} to each batch and append the resulting intervals
+to form the children.
+\end{enumerate}
+\item Return $I$.
+\end{enumerate}
+\hrule
+\end{minipage}
+\end{center}
+
+\begin{lemma}\label{lem:correct}
+Algorithm~1 returns $\Inv(A)$.
+\end{lemma}
+\begin{proof}
+At the start of each strip, the scan places records with the same
+earlier prefix in the same parent, in input order.
+Section~\ref{sec:output} preserves this invariant at each digit.
+A pair with equal quotients is tested only by its remainders in step~2.
+For a pair with distinct quotients, consider their first differing
+digit. The records still belong to the same parent in their original
+order, and the comparison of their digits agrees with the comparison of
+their ranks. Exactly one term in~\eqref{eq:cross} tests the pair.
+Every longer prefix separates the records, even when a new scan
+reconstructs the parents. This accounts for every pair exactly once.
+Stable ranking and padding preserve the inversion count.
+\end{proof}
+
+\begin{proposition}[Cost of transposition and counting]\label{prop:transfer}
+Suppose $P$ takes $O(sF(K,h))$ time and $O(n)$ reusable words after
+$o(n)$ preprocessing time and space, where $F(K,h)\ge 1$.
+Then Algorithm~1 uses $O(n)$ words and has worst-case running time
+\begin{equation}\label{eq:trade}
+   O\!\left(n\left(s^2+\frac{K}{s^2h}\,F(K,h)\right)\right).
+\end{equation}
+\end{proposition}
+\begin{proof}
+By~\eqref{eq:fit}, $L=\Theta(K/B)$, so $p=\Theta(B)$ and
+$pt=\Theta(K/h)$. The realized prefixes form an initial interval of
+nonnegative integers, since all quotients in $[N/M]$ occur and all
+padding bits are zero. Thus we can use a direct-address directory of
+at most $N/M$ entries. Counting sort, a scan, and packing cost $O(N)$
+per strip. Across all strips this gives $O(nB)$.
+
+Each digit level has exactly $N/M$ batches. Sections~\ref{sec:tables}--%
+\ref{sec:output} bound the time outside the two transpositions by $O(s)$
+per batch. The total time at all digit levels is therefore
+\[
+  O\!\left(pt\cdot\frac{N}{M}\cdot s F(K,h)\right)
+  =O\!\left(\frac{nK}{Bh} F(K,h)\right).
+\]
+Adding $O(n)$ for preprocessing, ranks, padding, and remainders, and
+using $B=s^2$, proves~\eqref{eq:trade}.
+
+We store $\pi$, the prefix directory, and two consecutive levels.
+Each level contains $N/B$ logical words of packed data.
+There are at most $N/M$ nonempty parents, each with at most $s$
+output streams, so the stream descriptors use $O(sN/M)=O(N/B)$ words.
+The tables and the workspace for one transposition fit in $O(n)$
+words and are reused.
+\end{proof}
+
+\section{Uniform transposition and the time bound}\label{sec:tapes}
+Let $\TT(V;s,b)$ be the worst-case time of a fixed deterministic
+multitape Turing machine for transposing an $s\times s$ matrix with
+$b$-bit entries, where $V=s^2b$. Both matrices are stored in row-major
+order, and each entry retains its internal bit order. For $P$ we have
+$b=sL$, so each row occupies one logical word of $BL$ bits.
+
+\begin{lemma}[Simulation in blocks of steps]\label{lem:simulation}
+For a fixed machine as above, a table constructed in
+$2^{K/4}\poly(K)$ time and space allows one transposition in
+\begin{equation}\label{eq:simulation}
+  O\!\left(s+\frac{\TT(V;s,sL)}{K}\right)
+\end{equation}
+word-RAM operations, with the same asymptotic bound on the number
+of temporary words.
+\end{lemma}
+\begin{proof}
+Let the machine have $d$ tapes, one head per tape, and an alphabet
+encoded by $a$ bits per cell. Put $r=\lfloor cK\rfloor$ for a positive
+constant $c$ depending only on the machine. At the start of each
+simulation step take the window of $2r+1$ cells centered at each head.
+A head moves at most one cell per transition, so these windows and the
+current state determine the next $r$ transitions. No cell outside the
+windows changes.
+
+Choose $c$ small enough that the $d$ windows and the state require
+$da(2r+1)+O(1)\le K/4$ bits. For each such index simulate $r$
+transitions explicitly, leaving a halted configuration fixed.
+Store the final state, the head displacements, and the updated windows.
+Each entry occupies a constant number of words. Invalid indices may
+have arbitrary entries.
+
+Store each tape in consecutive blocks of $r$ cells, with neighboring
+blocks linked and blank blocks added at either end as needed.
+A head and its offset identify a window in a constant number of blocks.
+Shifts and masks extract and replace these windows in constant time.
+The displacement also changes the block pointer by at most a constant
+number of links. Initialization and output cost $O(1+V/K)=O(s)$,
+including the binary size parameters. If tape symbols need a different
+encoding, tables on chunks of at most $c'K$ bits for a sufficiently
+small fixed $c'>0$ perform the conversion within the same bounds.
+There are at most $\lceil\TT(V;s,sL)/r\rceil$ simulation steps, each
+requiring constant time and allocating at most a constant number of
+new blocks.
+\end{proof}
+
+\topic{Transposition via integer multiplication.}
+Let $\MM(m)$ denote the worst-case time of a fixed multitape machine
+for computing the full product of two $m$-bit integers.
+Harvey and van der Hoeven~\cite[Corollary~6.2]{HV} construct from
+such a multiplier a transposition machine for matrices with arbitrary
+entry widths. With their volume parameter set to $V$, both dimensions
+equal to $s$, and entry width $sL$, their estimate is
+\begin{equation}\label{eq:hv}
+ \TT(V;s,sL)=O\!\left(\MM(V)+V\log(2+h)\right).
+\end{equation}
+Indeed, the additive term in their bound is
+$O(V\log\log s)$ for large $s$, and $\log s=h$. Their reduction
+permits arbitrary entry widths, so each block of $s$ records is
+transposed intact.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the deterministic multitape multiplier of~\cite[Theorem~1.1]{OAI}
+and the associated transposition machine of~\eqref{eq:hv}.
+The same multiplier satisfies
+$\MM(m)=O_\eta(m(1+\log m)^{1/2+\eta})$ for every fixed $\eta>0$.
+Since $V=\Theta(sK)$, we have $\log V=\log K+h+O(1)=\Theta(h)$.
+Equation~\eqref{eq:hv} and Lemma~\ref{lem:simulation} bound the cost
+of one application of $P$ by
+\begin{equation}\label{eq:trans}
+  O_\eta\!\left(s+\frac{V h^{1/2+\eta}}{K}\right)
+   =O_\eta\!\left(s h^{1/2+\eta}\right).
+\end{equation}
+The simulation table costs $2^{K/4}\poly(K)=o(n)$ time and space
+to construct. The temporary storage for one call is $\poly(K)=o(n)$
+words. Thus Proposition~\ref{prop:transfer} applies with
+$F(K,h)=O_\eta(h^{1/2+\eta})$.
+
+To see why the choice of $h$ in~\eqref{eq:balance} works, first
+balance $s^2$ against $K/(s^2\sqrt{h})$, leaving the factor $h^\eta$
+for the final estimate. This gives $s^4\asymp K/\sqrt{h}$.
+By~\eqref{eq:width}, the chosen parameters satisfy this relation and give
+\[
+    s^2=\Theta\!\left(\frac{\sqrt K}{H^{1/4}}\right),\qquad
+    \frac{K}{s^2h}F(K,h)
+    =O_\eta\!\left(\frac{K}{\sqrt K/H^{1/4}}H^{-1/2+\eta}\right)
+    =O_\eta\!\left(\frac{\sqrt K}{H^{1/4-\eta}}\right).
+\]
+Substituting $K=\Theta(\log n)$ and $H=\Theta(\log\log n)$
+proves~\eqref{eq:strong}. Lemma~\ref{lem:correct} gives correctness,
+and Proposition~\ref{prop:transfer} gives the linear space bound.
+
+The simulation table depends only on the fixed machine and $K$.
+The other tables and the digit width depend only on the input length.
+Thus the same program satisfies~\eqref{eq:strong} for every fixed
+$\eta>0$. In particular, taking $\eta=1/8$ gives
+$T(n)/(n\sqrt{\log n})=O((\log\log n)^{-1/8})\to0$.
+\end{proof}
+
+\newpage
+\section{Dominance counting and scope}\label{sec:scope}
+\begin{corollary}\label{cor:dominance}
+Given $n$ red or blue points in the plane with one-word integer
+coordinates, the number of pairs $(r,b)$ with $r$ red, $b$ blue,
+$x_r\le x_b$, and $y_r\le y_b$ can be computed within the time and
+space bounds of Theorem~\ref{thm:main}.
+\end{corollary}
+\begin{proof}
+Sort by increasing $x$, putting red before blue at equality.
+Assign distinct ranks in order of decreasing $y$, assigning smaller
+ranks to blue points at equality. Use input indices to break any
+remaining ties. A desired pair is exactly an inversion whose earlier
+point is red and whose later point is blue.
+
+Carry one color bit with each record. In~\eqref{eq:cross} use earlier
+red frequencies and current blue frequencies for cross-batch pairs.
+The internal count and the remainder table use the same color restriction.
+For writing the children, retain the histogram of both colors combined.
+Padding contributes no inversions. Replacing $L$ by $L+1$ in the
+record storage adds $B=o(K)$ bits per logical word and $M=o(K)$ color
+bits per batch. The remainder table likewise gains $M$ bits per index.
+The transposition entry width becomes $s(L+1)$, and the batch length
+in bits remains $\Theta(sK)$. Both the table bounds and~\eqref{eq:trans}
+therefore continue to hold.
+\end{proof}
+
+\topic{Scope of the bound.}
+The corollary gives one total count. The method does not retain a
+separate count for each blue point. The form of~\eqref{eq:trade}
+also limits the exponent saving it can establish.
+Even with $F=1$, the arithmetic--geometric mean inequality gives
+\[
+   s^2+\frac{K}{s^2h}\ \ge\ 2\sqrt{K/h}.
+\]
+For $h=\Theta(\log K)$ this expression is at least of order
+$\sqrt{K/\log K}$. Thus optimizing~\eqref{eq:trade} alone cannot
+yield an exponent below $1/2$ on $\log n$. This is a limitation of the
+estimate and gives no lower bound for inversion counting.
+
+\topic{Use of generative AI.}
+ChatGPT (OpenAI) assisted with the exposition, proof development,
+reference checks, and preparation of the \LaTeX{} source.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{.32em}
+\bibitem{CP}
+Timothy M. Chan and Mihai P\u{a}tra\c{s}cu.
+\href{https://doi.org/10.1137/1.9781611973075.15}{Counting inversions,
+offline orthogonal range counting, and related problems}.
+In \emph{Proceedings of the 21st Annual ACM--SIAM Symposium on Discrete
+Algorithms}, pp.~161--173, 2010.
+
+\bibitem{Hall}
+Philip Hall.
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{On representatives of subsets}.
+\emph{Journal of the London Mathematical Society}, 10(1), pp.~26--30, 1935.
+
+\bibitem{HV}
+David Harvey and Joris van der Hoeven.
+Integer multiplication is at least as hard as matrix transposition.
+In \emph{Proceedings of the 66th IEEE Symposium on Foundations of Computer
+Science}, pp.~1366--1381, 2025.
+\href{https://arxiv.org/abs/2503.22848v1}{arXiv:2503.22848v1}.
+
+\bibitem{OAI}
+OpenAI.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-integer-multiplication-on-tapes-November-24-2026/paper.pdf}{The logarithmic exponent of integer multiplication on tapes}.
+Preprint, November 24, 2026. OpenAI Math repository, revision
+\texttt{3344da59991e}.
+\end{thebibliography}
+\endgroup
+\end{document}
