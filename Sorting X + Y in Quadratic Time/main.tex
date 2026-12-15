@@ -10,12 +10,12 @@
 \usepackage[margin=1in,headheight=14pt,headsep=16pt,footskip=32pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs,array}
 \usepackage{fancyhdr,xcolor}
-\definecolor{ink}{HTML}{163549}
-\definecolor{accent}{HTML}{13645E}
-\definecolor{quiet}{HTML}{4B6270}
-\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=accent,urlcolor=accent,bookmarksnumbered=true,bookmarksdepth=2]{hyperref}
+\definecolor{ink}{HTML}{000000}
+\definecolor{accent}{HTML}{000000}
+\definecolor{quiet}{HTML}{222222}
+\usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,bookmarksnumbered=true,bookmarksdepth=2]{hyperref}
 \usepackage{bookmark}
-\hypersetup{pdftitle={Sorting X+Y in Quadratic Time - A Randomized Algorithm and Its Derandomization},pdfauthor={},pdfsubject={Research draft on sorting all indexed pairwise sums},pdfkeywords={X+Y sorting, randomized algorithms, derandomization, real RAM}}
+\hypersetup{pdftitle={Sorting X+Y in Quadratic Time},pdfauthor={Yanqiao Chen and Mingxuan Yin},pdfsubject={Algorithms for sorting pairwise sums in a unit-cost exact arithmetic model},pdfkeywords={X+Y sorting, randomized algorithms, derandomization, real RAM}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{claim}[theorem]{Claim}
@@ -27,13 +27,7 @@
 \setlength{\emergencystretch}{3em}
 \newcommand{\poly}{\operatorname{poly}}
 \newcommand{\runningpart}{Contents}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\color{quiet}\textsc{Sorting \(X+Y\)}}
-\fancyhead[R]{\small\color{quiet}\runningpart}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{.3pt}
-\renewcommand{\footrulewidth}{0pt}
+\pagestyle{plain}
 \setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{2}
 \raggedbottom
@@ -46,51 +40,38 @@
   \begingroup\bfseries\color{ink}\@dottedtocline{0}{0em}{2.3em}{#1}{#2}\endgroup
   \nobreak\fi}
 \makeatother
-\title{Sorting \(X+Y\) in Quadratic Time\\
-       \large A Randomized Algorithm and Its Derandomization}
-\author{}
+\title{\bfseries Sorting \(X+Y\) in Quadratic Time}
+\author{Yanqiao Chen\qquad Mingxuan Yin\\[5pt]
+\normalsize Southern University of Science and Technology (SUSTech)}
 \date{}
 \begin{document}
-\thispagestyle{plain}
 \pdfbookmark[0]{Sorting X+Y in Quadratic Time}{titlepage}
-\noindent{\color{accent}\small\sffamily\bfseries RESEARCH DRAFT \enspace / \enspace SECOND REVISION \hfill ALGORITHMS}\par
-\vspace{4pt}
-\noindent{\color{accent}\rule{\linewidth}{.8pt}}\par
-\vspace{1.5em}
-\noindent{\color{ink}\fontsize{26}{31}\selectfont\bfseries Sorting \(X+Y\) in Quadratic Time\par}
-\vspace{.55em}
-\noindent{\color{ink}\Large A Randomized Algorithm and Its Derandomization\par}
-\makeatletter
-\ifx\@author\@empty\else
-\medskip\noindent\@author\par
-\fi
-\makeatother
-\vspace{1.6em}
-\noindent\textbf{Abstract.}
-Given two lists of \(n\) arbitrary real numbers, we seek the full
-order of their \(n^2\) indexed pairwise sums. We propose a zero-error
-randomized algorithm with expected quadratic total time and a
-deterministic algorithm with quadratic worst-case total time.
-Both algorithms organize the sums into nested intervals of the
-unknown order. The central problem is to identify a useful interval
-for each sum while spending only a constant number of word operations
-per output on average.
+\maketitle
+\begin{abstract}
+Given two lists of \(n\) arbitrary real numbers, we seek to order all
+\(n^2\) indexed pairs by their sums, retaining ties in lexicographic
+index order. We propose a Las Vegas algorithm with expected running
+time \(O(n^2)\) and a deterministic algorithm with worst-case running
+time \(O(n^2)\). Both bounds include preprocessing and the cost of
+writing the output.
 
-\medskip
-\noindent
-The randomized algorithm predicts decreases in interval size from
-alternative representations of a sum and uses an independent sample
-to learn where to search. We give refinements for high-probability
-time bounds and for limiting fresh random bits. The derandomization
-constructs a hierarchy from ordered differences, selects anchors by
-controlling discrepancy, and uses verified failures to update future
-searches. A positive semidefinite matrix controls the cost of
-predictions that depend on earlier answers. Both algorithms use the
-same exact procedure for extracting a chronological row basis.
+The randomized algorithm uses alternative representations of a sum
+to predict how rapidly its interval in the sorted order shrinks.
+An independent sample guides the search. We also give tail bounds
+and a variant that uses fewer random bits. The deterministic
+construction derives a hierarchy of intervals from ordered differences,
+selects anchors using discrepancy bounds, and uses witnesses from
+failed searches to refine subsequent predictions.
 
-\vspace{1.25em}
-\noindent{\large\bfseries\color{ink}Proposed bounds}\par
-\smallskip
+The bounds assume unit-cost exact addition, subtraction and comparison
+on real registers. In particular, we use these registers to pack many
+integer fields into a single integer of polynomial bit length and
+add such integers in one operation. Addressing and word operations
+use \(\Theta(\log n)\)-bit words. The bounds do not cover a model
+that charges for every word of a packed integer.
+\end{abstract}
+
+\section*{Overview of the results}
 \renewcommand{\arraystretch}{1.18}
 \noindent%
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
@@ -103,23 +84,14 @@ Limited randomness & Same tail, \(n\,\poly(\log n)\) fresh bits & Theorem~\ref{r
 Deterministic & \(\Theta(n^2)\) in the worst case & Theorem~\ref{d:thm:dq-main}\\
 \bottomrule
 \end{tabular*}\par
-\renewcommand{\arraystretch}{1}
+\renewcommand{\arraystretch}{1}\par\medskip
 
-\medskip
+
 \noindent
-Here \(a>0\) is fixed. All versions retain ties, write every index
-pair, and charge for preprocessing. Exact real addition, subtraction
-and comparison have unit cost regardless of magnitude, and discrete
-operations use logarithmic words. The bounds concern this arithmetic
-model. They give no bit-complexity guarantee for arbitrary-precision
-inputs.
-
-\vfill
-\noindent{\color{quiet}\small
-The results are proposed for independent verification. The randomized
-argument uses only Part~I and the common preliminaries.
-Section~\ref{sec:bridge} explains which arguments carry over to
-Part~II and which hypotheses require new proofs.\par}
+Here \(a>0\) is fixed. Section~\ref{sec:model} specifies the arithmetic
+model. Part~I gives the randomized construction. Section~\ref{sec:bridge}
+identifies the arguments reused in Part~II and the additional steps
+needed for derandomization.
 \clearpage
 \pdfbookmark[0]{Contents}{contents}
 \tableofcontents
