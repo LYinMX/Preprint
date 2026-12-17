@@ -1,4 +1,4 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[11pt,a4paper]{article}
 % Standalone source. Compile with pdfLaTeX three times.
 \ifdefined\pdfcompresslevel\pdfcompresslevel=9\fi
 \ifdefined\pdfobjcompresslevel\pdfobjcompresslevel=3\fi
@@ -7,13 +7,13 @@
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1in,headheight=14pt,headsep=16pt,footskip=32pt]{geometry}
+\usepackage[top=27mm,bottom=27mm,left=26mm,right=26mm,headheight=15pt,headsep=8mm,footskip=14mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs,array}
-\usepackage{fancyhdr,xcolor}
+\usepackage{fancyhdr,xcolor,enumitem}
 \definecolor{ink}{HTML}{000000}
 \definecolor{accent}{HTML}{000000}
 \definecolor{quiet}{HTML}{222222}
-\usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,bookmarksnumbered=true,bookmarksdepth=2]{hyperref}
+\usepackage[bookmarksnumbered=true,pdfencoding=auto,hidelinks,pdfhighlight=/N,bookmarksdepth=2]{hyperref}
 \usepackage{bookmark}
 \hypersetup{pdftitle={Sorting X+Y in Quadratic Time},pdfauthor={Yanqiao Chen and Mingxuan Yin},pdfsubject={Algorithms for sorting pairwise sums in a unit-cost exact arithmetic model},pdfkeywords={X+Y sorting, randomized algorithms, derandomization, real RAM}}
 \newtheorem{theorem}{Theorem}
@@ -24,15 +24,23 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
 \allowdisplaybreaks
-\setlength{\emergencystretch}{3em}
 \newcommand{\poly}{\operatorname{poly}}
 \newcommand{\runningpart}{Contents}
-\pagestyle{plain}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Sorting \(X+Y\) in Quadratic Time}
+\fancyhead[R]{\small Yanqiao Chen and Mingxuan Yin}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.22em,topsep=0.4em,parsep=0pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{.13em}
+\raggedbottom
+\widowpenalty=6000
+\clubpenalty=6000
 \setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{2}
-\raggedbottom
-\widowpenalty=5000
-\clubpenalty=5000
 \makeatletter
 \renewcommand{\l@section}[2]{\addpenalty{\@secpenalty}\vskip .64em plus .06em\relax\begingroup\@dottedtocline{1}{0pt}{2.3em}{#1}{#2}\endgroup}
 \renewcommand{\l@part}[2]{\ifnum\c@tocdepth >-2\relax
@@ -41,12 +49,13 @@
   \nobreak\fi}
 \makeatother
 \title{\bfseries Sorting \(X+Y\) in Quadratic Time}
-\author{Yanqiao Chen\qquad Mingxuan Yin\\[5pt]
+\author{Yanqiao Chen\qquad Mingxuan Yin\\[.25em]
 \normalsize Southern University of Science and Technology (SUSTech)}
 \date{}
 \begin{document}
 \pdfbookmark[0]{Sorting X+Y in Quadratic Time}{titlepage}
 \maketitle
+\vspace{-1.5em}
 \begin{abstract}
 Given two lists of \(n\) arbitrary real numbers, we seek to order all
 \(n^2\) indexed pairs by their sums, retaining ties in lexicographic

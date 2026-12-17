@@ -1,13 +1,12 @@
 % !TeX program = pdflatex
 % Compile with pdfLaTeX three times or use latexmk. All bibliography entries are included below.
-\documentclass[11pt,letterpaper]{article}
+\documentclass[11pt,a4paper]{article}
 
 \newcommand{\AuthorName}{Mingxuan Yin}
 \newcommand{\AuthorEmail}{yinmx2024@mail.sustech.edu.cn}
 \newcommand{\Affiliation}{Southern University of Science and Technology (SUSTech)}
 \newcommand{\FullTitle}{Deterministic Truly Subquadratic Collinearity Testing with Algebraic Coordinates}
-\newcommand{\DisplayTitle}{Deterministic Truly Subquadratic\\[2pt]Collinearity Testing with Algebraic Coordinates}
-\newcommand{\ShortTitle}{Deterministic collinearity testing with algebraic coordinates}
+\newcommand{\DisplayTitle}{Deterministic Truly Subquadratic\\[.15em]Collinearity Testing with Algebraic Coordinates}
 \providecommand{\DoNotLoadEpstopdf}{}
 
 \newcommand{\crosspairs}{\mathcal E}
@@ -20,27 +19,26 @@
 \newcommand{\Nm}{\mathrm N}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage[sc]{mathpazo}
-\renewcommand{\ttdefault}{lmtt}
-\linespread{1.045}
-\usepackage[letterpaper,hmargin=1.09in,top=1.07in,bottom=1.08in,headheight=15pt,headsep=14pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage[top=27mm,bottom=27mm,left=26mm,right=26mm,headheight=15pt,headsep=8mm,footskip=14mm]{geometry}
 \usepackage{microtype,enumitem,fancyhdr,booktabs}
-\usepackage[unicode,hidelinks,allbordercolors={0 0 0},pdfhighlight=/N,bookmarksnumbered=true]{hyperref}
+\usepackage[bookmarksnumbered=true,pdfencoding=auto,hidelinks,pdfhighlight=/N,bookmarksdepth=2]{hyperref}
 \usepackage{bookmark}
 \urlstyle{same}
 \hypersetup{pdfauthor={\AuthorName},pdftitle={\FullTitle},pdfsubject={Computational geometry and algorithms}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\ShortTitle}
-\fancyhead[R]{\small\thepage}
+\fancyhead[L]{\small Deterministic collinearity testing}
+\fancyhead[R]{\small Mingxuan Yin}
+\fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
-\setlist{topsep=4pt,itemsep=3pt,parsep=0pt,leftmargin=1.8em}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.22em,topsep=0.4em,parsep=0pt}
 \setlength{\emergencystretch}{1.4em}
-\setlength{\parindent}{1.25em}
-\widowpenalty=8000
-\clubpenalty=8000
-\displaywidowpenalty=6000
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{.13em}
 \raggedbottom
+\widowpenalty=6000
+\clubpenalty=6000
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -66,18 +64,14 @@
 
 \hypersetup{bookmarksdepth=2}
 
+\title{\bfseries\DisplayTitle}
+\author{\AuthorName\\[.25em]
+  \normalsize\Affiliation\\[.05em]
+  \normalsize\href{mailto:\AuthorEmail}{\texttt{\AuthorEmail}}}
+\date{}
 \begin{document}
-
-\thispagestyle{plain}
-\begin{center}
-{\fontsize{19}{23}\selectfont\bfseries\DisplayTitle\par}
-\vspace{0.9em}
-{\large\AuthorName\par}
-\vspace{.25em}
-{\small\Affiliation\par}
-{\small\href{mailto:\AuthorEmail}{\texttt{\AuthorEmail}}\par}
-\end{center}
-
+\maketitle
+\vspace{-1.5em}
 \begin{abstract}
 We give a deterministic algorithm that finds three collinear points
 among $n$ distinct points in the plane or certifies that none exist.
